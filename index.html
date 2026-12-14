@@ -408,9 +408,11 @@ function uploadKeDrive(file, base64) {
 
     function listener(event) {
 
-      if (event.source !== serverFrame.contentWindow) return;
+  const response = event.data;
 
-      const response = event.data;
+  if (!response || typeof response !== "object") return;
+
+  if (typeof response.success !== "boolean") return;
 
       if (!response || typeof response !== "object") return;
 
