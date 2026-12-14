@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,9 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -82,9 +80,7 @@ h2 {
   font-size: 13px;
 }
 
-input[type=file] {
-  display: none;
-}
+input[type=file] { display: none; }
 
 button {
   border: none;
@@ -106,9 +102,7 @@ button:disabled {
   margin-top: 15px;
 }
 
-#daftarFile {
-  margin-top: 15px;
-}
+#daftarFile { margin-top: 15px; }
 
 .file-item {
   display: flex;
@@ -157,6 +151,26 @@ button:disabled {
   border-radius: 8px;
 }
 
+.preview-placeholder {
+  width: 100%;
+  height: 180px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.preview-icon { font-size: 55px; }
+
+.preview-type {
+  font-size: 13px;
+  font-weight: bold;
+  color: #64748b;
+}
+
 .foto-card h3 {
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -173,14 +187,12 @@ button:disabled {
   margin: 15px 0;
 }
 
-
 .qr-box canvas,
 .qr-box img {
   width: 280px !important;
   height: 280px !important;
   image-rendering: auto;
 }
-
 
 .qr-label {
   font-weight: bold;
@@ -213,18 +225,11 @@ footer {
   font-size: 12px;
 }
 
-#serverFrame {
-  display: none;
-}
+#serverFrame { display: none; }
 
 @media(max-width:600px) {
-  header h1 {
-    font-size: 22px;
-  }
-
-  .panel {
-    padding: 16px;
-  }
+  header h1 { font-size: 22px; }
+  .panel { padding: 16px; }
 }
 
 @media print {
@@ -236,9 +241,7 @@ footer {
     display: none !important;
   }
 
-  body {
-    background: white;
-  }
+  body { background: white; }
 
   #hasil {
     display: grid;
@@ -259,32 +262,30 @@ footer {
 <header>
   <h1>QR PHOTO</h1>
   <p>STASIUN BAYEMAN</p>
-  <p>SISTEM DIGITAL FOTO BERBASIS QR CODE</p>
+  <p>SISTEM DIGITAL DOKUMEN BERBASIS QR CODE</p>
 </header>
 
 <main class="container">
 
   <section class="panel upload-panel">
 
-    <h2>📷 UPLOAD FOTO</h2>
+    <h2>📁 UPLOAD FILE</h2>
 
     <label class="upload-area" for="fileFoto">
-      <div class="symbol">📁</div>
-      <strong>PILIH FOTO DARI KOMPUTER</strong>
-      <p>Pilih satu atau beberapa foto sekaligus</p>
+      <div class="symbol">☁️</div>
+      <strong>PILIH FILE DARI KOMPUTER</strong>
+      <p>Foto, PDF, Excel, Word, ZIP, dan dokumen lainnya</p>
+      <p>Upload satu file setiap proses</p>
     </label>
 
     <input type="file"
       id="fileFoto"
-      accept="image/*"
-      multiple>
+      accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.xls,.xlsx,.doc,.docx,.zip">
 
     <div id="daftarFile"></div>
 
-    <button id="btnUpload"
-      class="primary-btn"
-      disabled>
-      UPLOAD FOTO & BUAT QR CODE
+    <button id="btnUpload" class="primary-btn" disabled>
+      UPLOAD FILE & BUAT QR CODE
     </button>
 
     <div id="status"></div>
@@ -292,7 +293,7 @@ footer {
   </section>
 
   <section class="panel">
-    <h2>HASIL QR CODE FOTO</h2>
+    <h2>HASIL QR CODE</h2>
     <div id="hasil"></div>
   </section>
 
@@ -315,36 +316,86 @@ const daftarFile = document.getElementById("daftarFile");
 const btnUpload = document.getElementById("btnUpload");
 const hasil = document.getElementById("hasil");
 const statusBox = document.getElementById("status");
-const serverFrame = document.getElementById("serverFrame");
 
-let filesTerpilih = [];
+let fileTerpilih = null;
 let sedangUpload = false;
+
+// FORMAT FILE YANG DIIZINKAN
+const formatDiizinkan = [
+  "jpg","jpeg","png","gif","webp","bmp",
+  "pdf","xls","xlsx","doc","docx","zip"
+];
+
+// MENGAMBIL EKSTENSI FILE
+function ekstensiFile(nama) {
+  return nama.split(".").pop().toLowerCase();
+}
+
+// MENENTUKAN MIME TYPE
+function tentukanMime(file) {
+
+  if (file.type) return file.type;
+
+  const ext = ekstensiFile(file.name);
+
+  const mime = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    gif: "image/gif",
+    webp: "image/webp",
+    bmp: "image/bmp",
+    pdf: "application/pdf",
+    xls: "application/vnd.ms-excel",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    doc: "application/msword",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    zip: "application/zip"
+  };
+
+  return mime[ext] || "application/octet-stream";
+}
 
 // MENAMPILKAN FILE TERPILIH
 fileFoto.addEventListener("change", function() {
 
-  filesTerpilih = Array.from(this.files);
-
+  fileTerpilih = this.files[0] || null;
   daftarFile.innerHTML = "";
 
-  filesTerpilih.forEach(file => {
+  if (!fileTerpilih) {
+    btnUpload.disabled = true;
+    return;
+  }
 
-    const item = document.createElement("div");
-    item.className = "file-item";
+  const ext = ekstensiFile(fileTerpilih.name);
 
-    const nama = document.createElement("span");
-    nama.textContent = file.name;
+  if (!formatDiizinkan.includes(ext)) {
 
-    const centang = document.createElement("span");
-    centang.className = "check";
-    centang.textContent = "✓";
+    tampilStatus("Format file belum didukung.");
 
-    item.append(centang, nama);
-    daftarFile.appendChild(item);
+    fileTerpilih = null;
+    fileFoto.value = "";
+    btnUpload.disabled = true;
 
-  });
+    return;
+  }
 
-  btnUpload.disabled = filesTerpilih.length === 0;
+  const item = document.createElement("div");
+  item.className = "file-item";
+
+  const centang = document.createElement("span");
+  centang.className = "check";
+  centang.textContent = "✓";
+
+  const nama = document.createElement("span");
+  nama.textContent = fileTerpilih.name;
+
+  item.append(centang, nama);
+  daftarFile.appendChild(item);
+
+  btnUpload.disabled = false;
+
+  statusBox.style.display = "none";
 
 });
 
@@ -354,7 +405,7 @@ function tampilStatus(pesan) {
   statusBox.textContent = pesan;
 }
 
-// MEMBACA FOTO MENJADI BASE64
+// MEMBACA FILE MENJADI BASE64
 function bacaFoto(file) {
 
   return new Promise((resolve, reject) => {
@@ -365,7 +416,9 @@ function bacaFoto(file) {
       resolve(reader.result.split(",")[1]);
     };
 
-    reader.onerror = reject;
+    reader.onerror = () => {
+      reject(new Error("File gagal dibaca."));
+    };
 
     reader.readAsDataURL(file);
 
@@ -373,9 +426,7 @@ function bacaFoto(file) {
 
 }
 
-// ======================================
-// MENGIRIM FOTO KE GOOGLE DRIVE
-// ======================================
+// MENGIRIM FILE KE GOOGLE DRIVE
 function uploadKeDrive(file, base64) {
 
   return new Promise((resolve, reject) => {
@@ -387,10 +438,9 @@ function uploadKeDrive(file, base64) {
     form.target = "serverFrame";
     form.enctype = "application/x-www-form-urlencoded";
 
-    // Data foto yang dikirim ke Apps Script
     const data = {
       fileName: file.name,
-      mimeType: file.type,
+      mimeType: tentukanMime(file),
       fileData: base64
     };
 
@@ -406,7 +456,6 @@ function uploadKeDrive(file, base64) {
 
     });
 
-    // Batas waktu upload 3 menit
     const timer = setTimeout(() => {
 
       window.removeEventListener("message", listener);
@@ -418,14 +467,10 @@ function uploadKeDrive(file, base64) {
 
     }, 180000);
 
-
-    // MENERIMA BALASAN DARI GOOGLE APPS SCRIPT
     function listener(event) {
 
       let response = event.data;
 
-      // Jika balasan berupa teks JSON,
-      // ubah menjadi objek JavaScript
       if (typeof response === "string") {
 
         try {
@@ -436,72 +481,99 @@ function uploadKeDrive(file, base64) {
 
       }
 
-      // Memastikan format balasan benar
-      if (!response || typeof response !== "object") {
-        return;
-      }
+      if (!response || typeof response !== "object") return;
+      if (typeof response.success !== "boolean") return;
 
-      if (typeof response.success !== "boolean") {
-        return;
-      }
-
-      // Menghentikan timer dan membersihkan listener
       clearTimeout(timer);
-
       window.removeEventListener("message", listener);
-
       form.remove();
 
-      // Jika upload berhasil
       if (response.success) {
-
         resolve(response);
-
       } else {
-
         reject(
           new Error(response.message || "Upload gagal.")
         );
-
       }
 
     }
 
-
-    // Memasang penerima pesan
     window.addEventListener("message", listener);
 
-    // Mengirim formulir
     document.body.appendChild(form);
-
     form.submit();
 
   });
 
 }
 
+// IKON BERDASARKAN FORMAT FILE
+function ikonFile(file) {
 
+  const ext = ekstensiFile(file.name);
 
-// ======================================
-// MEMBUAT QR CODE DAN KARTU FOTO BYM
-// ======================================
+  if (["jpg","jpeg","png","gif","webp","bmp"].includes(ext)) {
+    return "🖼️";
+  }
+
+  if (ext === "pdf") return "📕";
+  if (["xls","xlsx"].includes(ext)) return "📊";
+  if (["doc","docx"].includes(ext)) return "📘";
+  if (ext === "zip") return "🗜️";
+
+  return "📄";
+}
+
+// MEMBUAT PREVIEW FILE
+function buatPreview(file) {
+
+  const ext = ekstensiFile(file.name);
+
+  if (["jpg","jpeg","png","gif","webp","bmp"].includes(ext)) {
+
+    const preview = document.createElement("img");
+
+    preview.className = "preview";
+    preview.src = URL.createObjectURL(file);
+
+    return preview;
+  }
+
+  const box = document.createElement("div");
+  box.className = "preview-placeholder";
+
+  const icon = document.createElement("div");
+  icon.className = "preview-icon";
+  icon.textContent = ikonFile(file);
+
+  const tipe = document.createElement("div");
+  tipe.className = "preview-type";
+  tipe.textContent = ext.toUpperCase() + " DOCUMENT";
+
+  box.append(icon, tipe);
+
+  return box;
+}
+
+// MEMBUAT QR CODE DAN KARTU FILE
 function buatKartu(file, response) {
 
   const card = document.createElement("div");
   card.className = "foto-card";
 
-  const preview = document.createElement("img");
-  preview.className = "preview";
-  preview.src = URL.createObjectURL(file);
+  const preview = buatPreview(file);
 
   const judul = document.createElement("h3");
-  judul.textContent = response.fileName;
+  judul.textContent = response.fileName || file.name;
 
   const tanggal = document.createElement("p");
   tanggal.className = "tanggal";
-  tanggal.textContent =
-    "Tanggal: " +
-    new Date(response.date).toLocaleDateString("id-ID");
+
+  const tanggalUpload = response.date
+    ? new Date(response.date).toLocaleDateString("id-ID")
+    : new Date().toLocaleDateString("id-ID");
+
+  tanggal.textContent = "Tanggal: " + tanggalUpload;
 
   const label = document.createElement("p");
   label.className = "qr-label";
@@ -520,7 +592,7 @@ function buatKartu(file, response) {
   link.href = response.viewUrl;
   link.target = "_blank";
   link.rel = "noopener";
-  link.textContent = "BUKA FOTO DI GOOGLE DRIVE";
+  link.textContent = "BUKA FILE DI GOOGLE DRIVE";
 
   card.append(
     preview,
@@ -561,7 +633,6 @@ function buatKartu(file, response) {
 
     const ctx = finalCanvas.getContext("2d");
 
-    // LATAR PUTIH
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, 1080, 1080);
 
@@ -583,13 +654,11 @@ function buatKartu(file, response) {
 
       if (pakaiLogo) {
 
-        // ALAS PUTIH LOGO BYM
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.roundRect(390, 470, 300, 140, 20);
         ctx.fill();
 
-        // LOGO BYM TRANSPARAN
         const maxLebar = 260;
         const maxTinggi = 90;
 
@@ -601,7 +670,6 @@ function buatKartu(file, response) {
         const lebarLogo = logo.width * skala;
         const tinggiLogo = logo.height * skala;
 
-        // POSISI LOGO TEPAT DI TENGAH
         ctx.drawImage(
           logo,
           (1080 - lebarLogo) / 2,
@@ -612,92 +680,72 @@ function buatKartu(file, response) {
 
       }
 
-      // MENAMPILKAN HASIL QR HD
       qrBox.innerHTML = "";
       qrBox.appendChild(finalCanvas);
 
-      // MENYIAPKAN UNDUHAN PNG HD
       download.href = finalCanvas.toDataURL("image/png");
 
       download.download =
         "QR-" +
-        response.fileName.replace(/\.[^.]+$/, "") +
+        (response.fileName || file.name).replace(/\.[^.]+$/, "") +
         ".png";
 
     }
 
-    // JIKA LOGO BERHASIL DIMUAT
     logo.onload = function() {
       selesaiQR(true);
     };
 
-    // JIKA LOGO GAGAL DIMUAT
     logo.onerror = function() {
       selesaiQR(false);
     };
 
-    // LOKASI FILE LOGO DI GITHUB
     logo.src = "logo-bym.png";
 
   }, 500);
 
 }
 
-
-// PROSES UPLOAD BANYAK FOTO
+// PROSES UPLOAD SATU FILE
 btnUpload.addEventListener("click", async function() {
 
-  if (sedangUpload || filesTerpilih.length === 0) return;
+  if (sedangUpload || !fileTerpilih) return;
 
   sedangUpload = true;
   btnUpload.disabled = true;
 
-  let berhasil = 0;
-  let gagal = 0;
+  const file = fileTerpilih;
 
-  const total = filesTerpilih.length;
+  try {
 
-  for (let i = 0; i < total; i++) {
+    tampilStatus("Membaca file: " + file.name);
 
-    const file = filesTerpilih[i];
+    const base64 = await bacaFoto(file);
 
-    try {
+    tampilStatus("Mengunggah file ke Google Drive: " + file.name);
 
-      tampilStatus(
-        "Mengunggah foto " + (i+1) +
-        " dari " + total + ": " + file.name
-      );
+    const response = await uploadKeDrive(file, base64);
 
-      const base64 = await bacaFoto(file);
+    buatKartu(file, response);
 
-      const response = await uploadKeDrive(file, base64);
+    tampilStatus("BERHASIL! File berhasil diunggah dan QR Code dibuat.");
 
-      buatKartu(file, response);
+    fileTerpilih = null;
+    fileFoto.value = "";
+    daftarFile.innerHTML = "";
 
-      berhasil++;
+  } catch(error) {
 
-    } catch(error) {
+    console.error(error);
 
-      gagal++;
-
-      console.error(error);
-
-      tampilStatus(
-        "Gagal mengunggah " + file.name +
-        ": " + error.message
-      );
-
-    }
+    tampilStatus(
+      "GAGAL MENGUNGGAH: " + error.message
+    );
 
   }
 
-  tampilStatus(
-    "PROSES SELESAI! Berhasil: " +
-    berhasil + " foto. Gagal: " + gagal + " foto."
-  );
-
   sedangUpload = false;
-  btnUpload.disabled = filesTerpilih.length === 0;
+  btnUpload.disabled = !fileTerpilih;
 
 });
 
@@ -705,3 +753,4 @@ btnUpload.addEventListener("click", async function() {
 
 </body>
 </html>
+```
