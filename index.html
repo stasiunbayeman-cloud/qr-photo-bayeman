@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QR PHOTO - STASIUN BAYEMAN</title>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <style>
 * {
   box-sizing: border-box;
@@ -21,24 +23,23 @@ body {
 header {
   background: linear-gradient(135deg,#12345a,#2563a6);
   color: white;
-  padding: 25px 20px;
+  padding: 28px 15px;
   text-align: center;
 }
 
 header h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 27px;
   letter-spacing: 1px;
 }
 
 header p {
   margin: 9px 0 0;
   font-size: 13px;
-  opacity: .85;
 }
 
 .container {
-  max-width: 950px;
+  max-width: 1000px;
   margin: 25px auto;
   padding: 0 15px;
 }
@@ -47,16 +48,17 @@ header p {
   background: white;
   border-radius: 15px;
   padding: 22px;
-  box-shadow: 0 5px 20px #183b6312;
   margin-bottom: 20px;
+  box-shadow: 0 5px 20px #183b6312;
 }
 
 h2 {
-  font-size: 18px;
+  font-size: 19px;
   margin-top: 0;
 }
 
 .upload-area {
+  display: block;
   border: 2px dashed #9bb6d4;
   border-radius: 12px;
   padding: 35px 15px;
@@ -70,41 +72,33 @@ h2 {
   background: #eff6ff;
 }
 
-.upload-area .symbol {
+.symbol {
   font-size: 42px;
   margin-bottom: 10px;
 }
 
 .upload-area p {
-  font-size: 13px;
   color: #64748b;
+  font-size: 13px;
 }
 
-input[type="file"] {
+input[type=file] {
   display: none;
-}
-
-input[type="text"] {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  margin-top: 8px;
-  font-size: 14px;
 }
 
 button {
   border: none;
   border-radius: 8px;
-  padding: 12px 18px;
+  padding: 12px 17px;
   font-weight: bold;
   cursor: pointer;
-  background: #2563eb;
   color: white;
+  background: #2563eb;
 }
 
-button:hover {
-  opacity: .88;
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 .primary-btn {
@@ -112,22 +106,50 @@ button:hover {
   margin-top: 15px;
 }
 
+#daftarFile {
+  margin-top: 15px;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.check {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+#status {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  font-size: 13px;
+  display: none;
+}
+
 #hasil {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  gap: 18px;
 }
 
 .foto-card {
   background: white;
-  padding: 15px;
+  padding: 17px;
   border-radius: 12px;
   text-align: center;
   box-shadow: 0 3px 12px #183b6310;
   overflow-wrap: anywhere;
 }
 
-.foto-card img.preview {
+.preview {
   width: 100%;
   height: 180px;
   object-fit: contain;
@@ -135,46 +157,95 @@ button:hover {
   border-radius: 8px;
 }
 
-.qr-image {
-  width: 150px;
-  height: 150px;
-  margin: 12px auto;
-  display: block;
-}
-
 .foto-card h3 {
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-.foto-card small {
+.tanggal {
   color: #64748b;
+  font-size: 12px;
+}
+
+.qr-box {
+  display: flex;
+  justify-content: center;
+  margin: 15px 0;
+}
+
+.qr-box canvas,
+.qr-box img {
+  width: 200px !important;
+  height: 200px !important;
+}
+
+.qr-label {
+  font-weight: bold;
+  font-size: 13px;
 }
 
 .download-btn {
   display: inline-block;
   margin-top: 10px;
-  background: #16834a;
-  text-decoration: none;
-  color: white;
   padding: 10px 14px;
+  background: #16834a;
+  color: white;
   border-radius: 7px;
+  text-decoration: none;
   font-size: 12px;
+}
+
+.link-foto {
+  display: block;
+  font-size: 11px;
+  color: #2563eb;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
 }
 
 footer {
   text-align: center;
   padding: 25px;
-  font-size: 12px;
   color: #64748b;
+  font-size: 12px;
+}
+
+#serverFrame {
+  display: none;
 }
 
 @media(max-width:600px) {
   header h1 {
-    font-size: 21px;
+    font-size: 22px;
   }
 
   .panel {
     padding: 16px;
+  }
+}
+
+@media print {
+  header,
+  .upload-panel,
+  footer,
+  .download-btn,
+  .link-foto {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  #hasil {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .foto-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+    break-inside: avoid;
   }
 }
 </style>
@@ -185,78 +256,323 @@ footer {
 <header>
   <h1>QR PHOTO</h1>
   <p>STASIUN BAYEMAN</p>
-  <p>Sistem Digital Foto Berbasis QR Code</p>
+  <p>SISTEM DIGITAL FOTO BERBASIS QR CODE</p>
 </header>
 
 <main class="container">
 
-  <section class="panel">
-    <h2>UPLOAD FOTO</h2>
+  <section class="panel upload-panel">
+
+    <h2>📷 UPLOAD FOTO</h2>
 
     <label class="upload-area" for="fileFoto">
-      <div class="symbol">📷</div>
-      <strong>Pilih Foto dari Komputer</strong>
-      <p>Klik untuk memilih satu atau beberapa foto</p>
+      <div class="symbol">📁</div>
+      <strong>PILIH FOTO DARI KOMPUTER</strong>
+      <p>Pilih satu atau beberapa foto sekaligus</p>
     </label>
 
-    <input type="file" id="fileFoto" accept="image/*" multiple>
+    <input type="file"
+      id="fileFoto"
+      accept="image/*"
+      multiple>
 
+    <div id="daftarFile"></div>
+
+    <button id="btnUpload"
+      class="primary-btn"
+      disabled>
+      UPLOAD FOTO & BUAT QR CODE
+    </button>
+
+    <div id="status"></div>
+
+  </section>
+
+  <section class="panel">
+    <h2>HASIL QR CODE FOTO</h2>
     <div id="hasil"></div>
   </section>
 
 </main>
+
+<iframe id="serverFrame" name="serverFrame"></iframe>
 
 <footer>
   QR PHOTO SYSTEM · STASIUN BAYEMAN
 </footer>
 
 <script>
-const fileFoto = document.getElementById("fileFoto");
-const hasil = document.getElementById("hasil");
 
+// ALAMAT GOOGLE APPS SCRIPT
+const SERVER_URL =
+"https://script.google.com/macros/s/AKfycbxHD9JQgaJGL1u6Wvr8mrw2_IS1YvkwC_PS2oykFl64ADa9Jk_Z44IweXEX6KkuGPzPeA/exec";
+
+const fileFoto = document.getElementById("fileFoto");
+const daftarFile = document.getElementById("daftarFile");
+const btnUpload = document.getElementById("btnUpload");
+const hasil = document.getElementById("hasil");
+const statusBox = document.getElementById("status");
+const serverFrame = document.getElementById("serverFrame");
+
+let filesTerpilih = [];
+let sedangUpload = false;
+
+// MENAMPILKAN FILE TERPILIH
 fileFoto.addEventListener("change", function() {
 
-  const files = Array.from(this.files);
+  filesTerpilih = Array.from(this.files);
 
-  hasil.innerHTML = "";
+  daftarFile.innerHTML = "";
 
-  files.forEach(file => {
+  filesTerpilih.forEach(file => {
+
+    const item = document.createElement("div");
+    item.className = "file-item";
+
+    const nama = document.createElement("span");
+    nama.textContent = file.name;
+
+    const centang = document.createElement("span");
+    centang.className = "check";
+    centang.textContent = "✓";
+
+    item.append(centang, nama);
+    daftarFile.appendChild(item);
+
+  });
+
+  btnUpload.disabled = filesTerpilih.length === 0;
+
+});
+
+// MENAMPILKAN STATUS
+function tampilStatus(pesan) {
+  statusBox.style.display = "block";
+  statusBox.textContent = pesan;
+}
+
+// MEMBACA FOTO MENJADI BASE64
+function bacaFoto(file) {
+
+  return new Promise((resolve, reject) => {
 
     const reader = new FileReader();
 
-    reader.onload = function(e) {
-
-      const gambar = e.target.result;
-
-      const nama = file.name;
-
-      const tanggal = new Date().toLocaleDateString("id-ID");
-
-      const urlQR =
-        "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" +
-        encodeURIComponent(gambar);
-
-      const card = document.createElement("div");
-
-      card.className = "foto-card";
-
-      card.innerHTML = `
-        <img class="preview" src="${gambar}">
-        <h3>${nama}</h3>
-        <small>${tanggal}</small>
-        <img class="qr-image" src="${urlQR}">
-        <p>QR CODE FOTO</p>
-      `;
-
-      hasil.appendChild(card);
-
+    reader.onload = () => {
+      resolve(reader.result.split(",")[1]);
     };
+
+    reader.onerror = reject;
 
     reader.readAsDataURL(file);
 
   });
 
+}
+
+// MENGIRIM FOTO KE GOOGLE DRIVE
+function uploadKeDrive(file, base64) {
+
+  return new Promise((resolve, reject) => {
+
+    const form = document.createElement("form");
+
+    form.method = "POST";
+    form.action = SERVER_URL;
+    form.target = "serverFrame";
+    form.enctype = "application/x-www-form-urlencoded";
+
+    const data = {
+      fileName: file.name,
+      mimeType: file.type,
+      fileData: base64
+    };
+
+    Object.entries(data).forEach(([key,value]) => {
+
+      const input = document.createElement("input");
+
+      input.type = "hidden";
+      input.name = key;
+      input.value = value;
+
+      form.appendChild(input);
+
+    });
+
+    const timer = setTimeout(() => {
+      window.removeEventListener("message", listener);
+      form.remove();
+      reject(new Error("Waktu upload habis. Silakan coba kembali."));
+    }, 180000);
+
+    function listener(event) {
+
+      if (event.source !== serverFrame.contentWindow) return;
+
+      const response = event.data;
+
+      if (!response || typeof response !== "object") return;
+
+      clearTimeout(timer);
+      window.removeEventListener("message", listener);
+      form.remove();
+
+      if (response.success) {
+        resolve(response);
+      } else {
+        reject(new Error(response.message || "Upload gagal."));
+      }
+
+    }
+
+    window.addEventListener("message", listener);
+
+    document.body.appendChild(form);
+
+    form.submit();
+
+  });
+
+}
+
+// MEMBUAT QR CODE DAN KARTU FOTO
+function buatKartu(file, response) {
+
+  const card = document.createElement("div");
+  card.className = "foto-card";
+
+  const preview = document.createElement("img");
+  preview.className = "preview";
+  preview.src = URL.createObjectURL(file);
+
+  const judul = document.createElement("h3");
+  judul.textContent = response.fileName;
+
+  const tanggal = document.createElement("p");
+  tanggal.className = "tanggal";
+  tanggal.textContent =
+    "Tanggal: " +
+    new Date(response.date).toLocaleDateString("id-ID");
+
+  const label = document.createElement("p");
+  label.className = "qr-label";
+  label.textContent = "QR CODE FOTO";
+
+  const qrBox = document.createElement("div");
+  qrBox.className = "qr-box";
+
+  const download = document.createElement("a");
+  download.className = "download-btn";
+  download.textContent = "⬇ UNDUH QR CODE";
+  download.href = "#";
+
+  const link = document.createElement("a");
+  link.className = "link-foto";
+  link.href = response.viewUrl;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "BUKA FOTO DI GOOGLE DRIVE";
+
+  card.append(
+    preview,
+    judul,
+    tanggal,
+    label,
+    qrBox,
+    download,
+    link
+  );
+
+  hasil.prepend(card);
+
+  new QRCode(qrBox, {
+    text: response.viewUrl,
+    width: 240,
+    height: 240,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  setTimeout(() => {
+
+    const canvas = qrBox.querySelector("canvas");
+
+    if (canvas) {
+
+      download.href = canvas.toDataURL("image/png");
+
+      download.download =
+        "QR-" + response.fileName.replace(/\.[^.]+$/, "") + ".png";
+
+    } else {
+
+      download.textContent = "QR BELUM SIAP";
+
+    }
+
+  }, 300);
+
+}
+
+// PROSES UPLOAD BANYAK FOTO
+btnUpload.addEventListener("click", async function() {
+
+  if (sedangUpload || filesTerpilih.length === 0) return;
+
+  sedangUpload = true;
+  btnUpload.disabled = true;
+
+  let berhasil = 0;
+  let gagal = 0;
+
+  const total = filesTerpilih.length;
+
+  for (let i = 0; i < total; i++) {
+
+    const file = filesTerpilih[i];
+
+    try {
+
+      tampilStatus(
+        "Mengunggah foto " + (i+1) +
+        " dari " + total + ": " + file.name
+      );
+
+      const base64 = await bacaFoto(file);
+
+      const response = await uploadKeDrive(file, base64);
+
+      buatKartu(file, response);
+
+      berhasil++;
+
+    } catch(error) {
+
+      gagal++;
+
+      console.error(error);
+
+      tampilStatus(
+        "Gagal mengunggah " + file.name +
+        ": " + error.message
+      );
+
+    }
+
+  }
+
+  tampilStatus(
+    "PROSES SELESAI! Berhasil: " +
+    berhasil + " foto. Gagal: " + gagal + " foto."
+  );
+
+  sedangUpload = false;
+  btnUpload.disabled = filesTerpilih.length === 0;
+
 });
+
 </script>
 
 </body>
