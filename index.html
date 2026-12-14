@@ -458,6 +458,7 @@ function bacaFoto(file) {
 }
 
 // MENGIRIM FILE KE GOOGLE DRIVE
+
 function uploadKeDrive(file, base64) {
 
   return new Promise((resolve, reject) => {
@@ -468,7 +469,6 @@ function uploadKeDrive(file, base64) {
     form.action = SERVER_URL;
     form.target = "serverFrame";
     form.enctype = "application/x-www-form-urlencoded";
-    
 
     const data = {
       fileName: file.name,
@@ -488,9 +488,29 @@ function uploadKeDrive(file, base64) {
 
     });
 
+    let progres = 20;
+
+    const intervalProgress = setInterval(() => {
+
+      if (progres < 90) {
+
+        progres++;
+
+        updateProgress(
+          progres,
+          "Mengunggah file ke Google Drive..."
+        );
+
+      }
+
+    }, 500);
+
     const timer = setTimeout(() => {
 
+      clearInterval(intervalProgress);
+
       window.removeEventListener("message", listener);
+
       form.remove();
 
       reject(
@@ -515,18 +535,24 @@ function uploadKeDrive(file, base64) {
 
       if (!response || typeof response !== "object") return;
       if (typeof response.success !== "boolean") return;
-      clearInterval(intervalProgress);
 
+      clearInterval(intervalProgress);
       clearTimeout(timer);
+
       window.removeEventListener("message", listener);
+
       form.remove();
 
       if (response.success) {
+
         resolve(response);
+
       } else {
+
         reject(
           new Error(response.message || "Upload gagal.")
         );
+
       }
 
     }
@@ -534,6 +560,7 @@ function uploadKeDrive(file, base64) {
     window.addEventListener("message", listener);
 
     document.body.appendChild(form);
+
     form.submit();
 
   });
@@ -739,6 +766,7 @@ function buatKartu(file, response) {
 
 }
 
+
 // PROSES UPLOAD SATU FILE
 btnUpload.addEventListener("click", async function() {
 
@@ -749,48 +777,50 @@ btnUpload.addEventListener("click", async function() {
 
   const file = fileTerpilih;
 
- 
-try {
+  try {
 
-  progressArea.style.display = "block";
-  updateProgress(0, "Mempersiapkan file...");
+    progressArea.style.display = "block";
 
-  tampilStatus("Membaca file: " + file.name);
+    updateProgress(0, "Mempersiapkan file...");
 
-  const base64 = await bacaFoto(file);
+    tampilStatus("Membaca file: " + file.name);
 
-  updateProgress(20, "File siap diunggah...");
-  tampilStatus("Mengunggah file ke Google Drive: " + file.name);
+    const base64 = await bacaFoto(file);
 
-  const response = await uploadKeDrive(file, base64);
+    updateProgress(20, "File siap diunggah...");
 
-  updateProgress(95, "Membuat QR Code...");
+    tampilStatus("Mengunggah file ke Google Drive: " + file.name);
 
-  buatKartu(file, response);
+    const response = await uploadKeDrive(file, base64);
 
-  updateProgress(100, "Selesai!");
+    updateProgress(95, "Membuat QR Code...");
 
-  tampilStatus("BERHASIL! File berhasil diunggah dan QR Code dibuat.");
+    buatKartu(file, response);
 
-  fileTerpilih = null;
-  fileFoto.value = "";
-  daftarFile.innerHTML = "";
+    updateProgress(100, "Selesai!");
 
-} catch(error) {
+    tampilStatus(
+      "BERHASIL! File berhasil diunggah dan QR Code dibuat."
+    );
 
-  console.error(error);
+    fileTerpilih = null;
+    fileFoto.value = "";
+    daftarFile.innerHTML = "";
 
-  tampilStatus(
-    "GAGAL MENGUNGGAH: " + error.message
-  );
+  } catch(error) {
 
-  updateProgress(0, "Pengunggahan gagal.");
+    console.error(error);
 
-}
+    tampilStatus(
+      "GAGAL MENGUNGGAH: " + error.message
+    );
+
+    updateProgress(0, "Pengunggahan gagal.");
 
   }
 
   sedangUpload = false;
+
   btnUpload.disabled = !fileTerpilih;
 
 });
