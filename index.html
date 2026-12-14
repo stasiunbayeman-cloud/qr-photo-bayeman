@@ -481,6 +481,7 @@ function uploadKeDrive(file, base64) {
 }
 
 
+
 // ======================================
 // MEMBUAT QR CODE DAN KARTU FOTO BYM
 // ======================================
@@ -533,18 +534,17 @@ function buatKartu(file, response) {
 
   hasil.prepend(card);
 
-  // Membuat QR asli
-new QRCode(qrBox, {
-  text: response.viewUrl,
-  width: 1000,
-  height: 1000,
-  colorDark: "#171B68",
-  colorLight: "#ffffff",
-  correctLevel: QRCode.CorrectLevel.H
-});
+  // MEMBUAT QR ASLI
+  new QRCode(qrBox, {
+    text: response.viewUrl,
+    width: 1000,
+    height: 1000,
+    colorDark: "#171B68",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
 
- 
-  // Menunggu QR selesai dibuat
+  // MENUNGGU QR SELESAI DIBUAT
   setTimeout(() => {
 
     const sourceCanvas = qrBox.querySelector("canvas");
@@ -561,37 +561,35 @@ new QRCode(qrBox, {
 
     const ctx = finalCanvas.getContext("2d");
 
-    // Latar putih
+    // LATAR PUTIH
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, 1080, 1080);
 
-    // Bingkai oranye
+    // BINGKAI ORANYE
     ctx.strokeStyle = "#F36B12";
     ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.roundRect(10, 10, 1060, 1060, 45);
     ctx.stroke();
 
-    // Menggambar QR HD
+    // MENGGAMBAR QR HD
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(sourceCanvas, 40, 40, 1000, 1000);
 
-    // Memuat logo BYM
+    // MEMUAT LOGO BYM
     const logo = new Image();
 
     function selesaiQR(pakaiLogo) {
 
-   
-     
       if (pakaiLogo) {
 
-        // Alas putih logo BYM
+        // ALAS PUTIH LOGO BYM
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.roundRect(390, 470, 300, 140, 20);
         ctx.fill();
 
-        // Logo BYM transparan
+        // LOGO BYM TRANSPARAN
         const maxLebar = 260;
         const maxTinggi = 90;
 
@@ -603,6 +601,7 @@ new QRCode(qrBox, {
         const lebarLogo = logo.width * skala;
         const tinggiLogo = logo.height * skala;
 
+        // POSISI LOGO TEPAT DI TENGAH
         ctx.drawImage(
           logo,
           (1080 - lebarLogo) / 2,
@@ -613,6 +612,36 @@ new QRCode(qrBox, {
 
       }
 
+      // MENAMPILKAN HASIL QR HD
+      qrBox.innerHTML = "";
+      qrBox.appendChild(finalCanvas);
+
+      // MENYIAPKAN UNDUHAN PNG HD
+      download.href = finalCanvas.toDataURL("image/png");
+
+      download.download =
+        "QR-" +
+        response.fileName.replace(/\.[^.]+$/, "") +
+        ".png";
+
+    }
+
+    // JIKA LOGO BERHASIL DIMUAT
+    logo.onload = function() {
+      selesaiQR(true);
+    };
+
+    // JIKA LOGO GAGAL DIMUAT
+    logo.onerror = function() {
+      selesaiQR(false);
+    };
+
+    // LOKASI FILE LOGO DI GITHUB
+    logo.src = "logo-bym.png";
+
+  }, 500);
+
+}
 
 
 // PROSES UPLOAD BANYAK FOTO
