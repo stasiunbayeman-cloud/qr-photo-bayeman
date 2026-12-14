@@ -581,28 +581,34 @@ new QRCode(qrBox, {
 
     function selesaiQR(pakaiLogo) {
 
+   
       if (pakaiLogo) {
 
-        // Kotak putih pelindung logo
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.roundRect(378, 453, 324, 174, 28);
-        ctx.fill();
+        // Logo BYM PNG transparan tanpa bingkai putih
+        const maxLebar = 280;
+        const maxTinggi = 100;
 
-        // Garis oranye
-        ctx.strokeStyle = "#F36B12";
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.roundRect(378, 453, 324, 174, 28);
-        ctx.stroke();
+        const skala = Math.min(
+          maxLebar / logo.width,
+          maxTinggi / logo.height
+        );
 
-        // Logo BYM
+        const lebarLogo = logo.width * skala;
+        const tinggiLogo = logo.height * skala;
+
+        const x = (1080 - lebarLogo) / 2;
+        const y = (1080 - tinggiLogo) / 2;
+
         ctx.drawImage(
           logo,
-          405, 507, 270, 66
+          x,
+          y,
+          lebarLogo,
+          tinggiLogo
         );
 
       }
+
 
       // Tampilkan hasil QR HD
       qrBox.innerHTML = "";
