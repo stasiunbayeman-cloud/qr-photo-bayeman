@@ -288,6 +288,18 @@ footer {
     </button>
 
     <div id="status"></div>
+    <div id="progressArea" style="display:none;margin-top:15px;">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+    <strong id="progressText">Mempersiapkan...</strong>
+    <strong id="progressPercent">0%</strong>
+  </div>
+
+  <div style="height:13px;background:#e2e8f0;border-radius:20px;overflow:hidden;">
+    <div id="progressBar"
+      style="height:100%;width:0%;background:linear-gradient(90deg,#16834a,#22c55e);border-radius:20px;transition:width .2s;">
+    </div>
+  </div>
+</div>
 
   </section>
 
@@ -315,6 +327,19 @@ const daftarFile = document.getElementById("daftarFile");
 const btnUpload = document.getElementById("btnUpload");
 const hasil = document.getElementById("hasil");
 const statusBox = document.getElementById("status");
+  const progressArea = document.getElementById("progressArea");
+const progressBar = document.getElementById("progressBar");
+const progressPercent = document.getElementById("progressPercent");
+const progressText = document.getElementById("progressText");
+
+function updateProgress(persen, pesan) {
+  const nilai = Math.max(0, Math.min(100, Math.round(persen)));
+
+  progressArea.style.display = "block";
+  progressBar.style.width = nilai + "%";
+  progressPercent.textContent = nilai + "%";
+  progressText.textContent = pesan;
+}
 
 let fileTerpilih = null;
 let sedangUpload = false;
@@ -404,14 +429,21 @@ function tampilStatus(pesan) {
   statusBox.textContent = pesan;
 }
 
-// MEMBACA FILE MENJADI BASE64
 function bacaFoto(file) {
 
   return new Promise((resolve, reject) => {
 
     const reader = new FileReader();
 
+    reader.onprogress = function(e) {
+      if (e.lengthComputable) {
+        const persen = (e.loaded / e.total) * 20;
+        updateProgress(persen, "Membaca file...");
+      }
+    };
+
     reader.onload = () => {
+      updateProgress(20, "File siap diunggah...");
       resolve(reader.result.split(",")[1]);
     };
 
@@ -436,6 +468,7 @@ function uploadKeDrive(file, base64) {
     form.action = SERVER_URL;
     form.target = "serverFrame";
     form.enctype = "application/x-www-form-urlencoded";
+    
 
     const data = {
       fileName: file.name,
@@ -482,6 +515,7 @@ function uploadKeDrive(file, base64) {
 
       if (!response || typeof response !== "object") return;
       if (typeof response.success !== "boolean") return;
+      clearInterval(intervalProgress);
 
       clearTimeout(timer);
       window.removeEventListener("message", listener);
@@ -715,31 +749,44 @@ btnUpload.addEventListener("click", async function() {
 
   const file = fileTerpilih;
 
-  try {
+ 
+try {
 
-    tampilStatus("Membaca file: " + file.name);
+  progressArea.style.display = "block";
+  updateProgress(0, "Mempersiapkan file...");
 
-    const base64 = await bacaFoto(file);
+  tampilStatus("Membaca file: " + file.name);
 
-    tampilStatus("Mengunggah file ke Google Drive: " + file.name);
+  const base64 = await bacaFoto(file);
 
-    const response = await uploadKeDrive(file, base64);
+  updateProgress(20, "File siap diunggah...");
+  tampilStatus("Mengunggah file ke Google Drive: " + file.name);
 
-    buatKartu(file, response);
+  const response = await uploadKeDrive(file, base64);
 
-    tampilStatus("BERHASIL! File berhasil diunggah dan QR Code dibuat.");
+  updateProgress(95, "Membuat QR Code...");
 
-    fileTerpilih = null;
-    fileFoto.value = "";
-    daftarFile.innerHTML = "";
+  buatKartu(file, response);
 
-  } catch(error) {
+  updateProgress(100, "Selesai!");
 
-    console.error(error);
+  tampilStatus("BERHASIL! File berhasil diunggah dan QR Code dibuat.");
 
-    tampilStatus(
-      "GAGAL MENGUNGGAH: " + error.message
-    );
+  fileTerpilih = null;
+  fileFoto.value = "";
+  daftarFile.innerHTML = "";
+
+} catch(error) {
+
+  console.error(error);
+
+  tampilStatus(
+    "GAGAL MENGUNGGAH: " + error.message
+  );
+
+  updateProgress(0, "Pengunggahan gagal.");
+
+}
 
   }
 
