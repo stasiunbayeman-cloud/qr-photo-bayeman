@@ -370,7 +370,9 @@ function bacaFoto(file) {
 
 }
 
+// ======================================
 // MENGIRIM FOTO KE GOOGLE DRIVE
+// ======================================
 function uploadKeDrive(file, base64) {
 
   return new Promise((resolve, reject) => {
@@ -382,13 +384,14 @@ function uploadKeDrive(file, base64) {
     form.target = "serverFrame";
     form.enctype = "application/x-www-form-urlencoded";
 
+    // Data foto yang dikirim ke Apps Script
     const data = {
       fileName: file.name,
       mimeType: file.type,
       fileData: base64
     };
 
-    Object.entries(data).forEach(([key,value]) => {
+    Object.entries(data).forEach(([key, value]) => {
 
       const input = document.createElement("input");
 
@@ -400,36 +403,72 @@ function uploadKeDrive(file, base64) {
 
     });
 
+    // Batas waktu upload 3 menit
     const timer = setTimeout(() => {
+
       window.removeEventListener("message", listener);
       form.remove();
-      reject(new Error("Waktu upload habis. Silakan coba kembali."));
+
+      reject(
+        new Error("Waktu upload habis. Silakan coba kembali.")
+      );
+
     }, 180000);
 
+
+    // MENERIMA BALASAN DARI GOOGLE APPS SCRIPT
     function listener(event) {
 
-  const response = event.data;
+      let response = event.data;
 
-  if (!response || typeof response !== "object") return;
+      // Jika balasan berupa teks JSON,
+      // ubah menjadi objek JavaScript
+      if (typeof response === "string") {
 
-  if (typeof response.success !== "boolean") return;
+        try {
+          response = JSON.parse(response);
+        } catch (error) {
+          return;
+        }
 
-      if (!response || typeof response !== "object") return;
+      }
 
+      // Memastikan format balasan benar
+      if (!response || typeof response !== "object") {
+        return;
+      }
+
+      if (typeof response.success !== "boolean") {
+        return;
+      }
+
+      // Menghentikan timer dan membersihkan listener
       clearTimeout(timer);
+
       window.removeEventListener("message", listener);
+
       form.remove();
 
+      // Jika upload berhasil
       if (response.success) {
+
         resolve(response);
+
       } else {
-        reject(new Error(response.message || "Upload gagal."));
+
+        reject(
+          new Error(response.message || "Upload gagal.")
+        );
+
       }
 
     }
 
+
+    // Memasang penerima pesan
     window.addEventListener("message", listener);
 
+    // Mengirim formulir
     document.body.appendChild(form);
 
     form.submit();
