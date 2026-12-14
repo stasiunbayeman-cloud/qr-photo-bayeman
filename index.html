@@ -178,7 +178,7 @@ button:disabled {
 .qr-box img {
   width: 280px !important;
   height: 280px !important;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 
@@ -534,15 +534,16 @@ function buatKartu(file, response) {
   hasil.prepend(card);
 
   // Membuat QR asli
-  new QRCode(qrBox, {
-    text: response.viewUrl,
-    width: 240,
-    height: 240,
-    colorDark: "#171B68",
-    colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.H
-  });
+new QRCode(qrBox, {
+  text: response.viewUrl,
+  width: 1000,
+  height: 1000,
+  colorDark: "#171B68",
+  colorLight: "#ffffff",
+  correctLevel: QRCode.CorrectLevel.H
+});
 
+ 
   // Menunggu QR selesai dibuat
   setTimeout(() => {
 
@@ -553,26 +554,27 @@ function buatKartu(file, response) {
       return;
     }
 
-    // Membuat kanvas QR desain BYM
+    // KANVAS HD 1080 x 1080
     const finalCanvas = document.createElement("canvas");
-    finalCanvas.width = 280;
-    finalCanvas.height = 280;
+    finalCanvas.width = 1080;
+    finalCanvas.height = 1080;
 
     const ctx = finalCanvas.getContext("2d");
 
     // Latar putih
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, 280, 280);
+    ctx.fillRect(0, 0, 1080, 1080);
 
     // Bingkai oranye
     ctx.strokeStyle = "#F36B12";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.roundRect(3, 3, 274, 274, 12);
+    ctx.roundRect(10, 10, 1060, 1060, 45);
     ctx.stroke();
 
-    // Menggambar QR
-    ctx.drawImage(sourceCanvas, 20, 20, 240, 240);
+    // Menggambar QR HD
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sourceCanvas, 40, 40, 1000, 1000);
 
     // Memuat logo BYM
     const logo = new Image();
@@ -581,39 +583,39 @@ function buatKartu(file, response) {
 
       if (pakaiLogo) {
 
-        // Kotak putih untuk melindungi logo
+        // Kotak putih pelindung logo
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.roundRect(101, 119, 78, 42, 7);
+        ctx.roundRect(378, 453, 324, 174, 28);
         ctx.fill();
 
-        // Garis oranye logo
+        // Garis oranye
         ctx.strokeStyle = "#F36B12";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 7;
         ctx.beginPath();
-        ctx.roundRect(101, 119, 78, 42, 7);
+        ctx.roundRect(378, 453, 324, 174, 28);
         ctx.stroke();
 
         // Logo BYM
-      // Menampilkan logo BYM di tengah QR
-ctx.drawImage(
-  logo,
-  106, 131, 68, 17
-);
+        ctx.drawImage(
+          logo,
+          405, 507, 270, 66
+        );
 
       }
 
-      // Mengganti QR sementara dengan hasil akhir
+      // Tampilkan hasil QR HD
       qrBox.innerHTML = "";
       qrBox.appendChild(finalCanvas);
 
-      // Menyiapkan unduhan PNG
+      // Unduh PNG HD
       download.href = finalCanvas.toDataURL("image/png");
 
       download.download =
         "QR-" +
         response.fileName.replace(/\.[^.]+$/, "") +
         ".png";
+
     }
 
     logo.onload = function() {
@@ -626,7 +628,8 @@ ctx.drawImage(
 
     logo.src = "logo-bym.png";
 
-  }, 300);
+  }, 500);
+
 
 }
 
